@@ -41,14 +41,25 @@ The toolkit aligns with nomenclature and coordinate conventions from the **Genom
 ```
 apple-mas-toolkit/
 ├── README.md                          # This handbook
-├── pyproject.toml                     # Package metadata and dependencies
+├── pyproject.toml                     # Package metadata, dependencies, CLI entry point
 ├── LICENSE                            # MIT License
 ├── CONTRIBUTING.md                    # Contribution guidelines
 ├── data/
-│   └── apple_marker_map.json          # Curated marker database (17 chromosomes)
+│   ├── apple_marker_map.json          # Curated marker database (17 chromosomes)
+│   └── marker_database/
+│       └── apple_markers.json         # Legacy marker database (kept for compatibility)
 ├── src/
-│   ├── marker_selector.py             # Interactive marker query tool
-│   └── breeding_analytics.py          # Statistical analysis suite
+│   ├── apple_mas/                     # Installable package (`pip install -e .`)
+│   │   ├── cli.py                     # `apple-mas` command line tool
+│   │   ├── marker_db.py               # Marker database queries
+│   │   ├── selector.py                # Trait-to-marker genotyping plans
+│   │   ├── data_parser.py             # CSV/Excel/wide/dict genotype import
+│   │   ├── allele_analysis.py         # Allele frequencies, heterozygosity, PIC
+│   │   ├── parent_scorer.py           # Accession ranking and parent pairs
+│   │   ├── visualization.py           # Publication-quality plots
+│   │   └── analytics.py               # Segregation distortion and boxplots
+│   ├── marker_selector.py             # Standalone marker query tool (legacy import path)
+│   └── breeding_analytics.py          # Standalone statistics suite (legacy import path)
 ├── tests/
 │   └── test_all.py                    # Test suite
 ├── docs/
@@ -57,6 +68,8 @@ apple-mas-toolkit/
 └── notebooks/
     └── 01_complete_analysis.ipynb     # Walkthrough notebook
 ```
+
+> **Two ways to use the toolkit:** install the package and use the `apple-mas` CLI or `from apple_mas import ...` (recommended). The older `from src.marker_selector import ...` examples in this README still work when you run from the repository root.
 
 ---
 
@@ -76,6 +89,29 @@ pip install -e .
 - matplotlib ≥ 3.6
 - seaborn ≥ 0.12
 - scipy ≥ 1.9
+
+### Quick CLI tour
+
+```bash
+apple-mas sample-data --output sample_data/          # create a demo dataset
+apple-mas info --list                                # list markers
+apple-mas info --marker MYB10                        # marker details
+apple-mas select --traits fruit_quality disease_resistance --plan-out plan.json
+apple-mas analyze --input sample_data/sample_genotypes.csv
+apple-mas analytics --input sample_data/sample_genotypes.csv --test all
+apple-mas rank --input sample_data/sample_genotypes.csv --profile balanced
+apple-mas visualize --input sample_data/sample_genotypes.csv --output plots/
+apple-mas report --input sample_data/sample_genotypes.csv --output report/
+```
+
+See [docs/getting_started.md](docs/getting_started.md) for the full walkthrough.
+
+### Run the tests
+
+```bash
+pip install -e ".[dev]"
+pytest tests/ -v
+```
 
 ---
 
